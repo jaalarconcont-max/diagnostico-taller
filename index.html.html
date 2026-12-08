@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OEM-DIAG PRO | Estación de Diagnóstico Automotriz & Telemetría</title>
+<style>
+  :root {
+    --bg-main: #090d16;
+    --bg-panel: #131b2e;
+    --bg-input: #0b1120;
+    --bg-hover: #1a253e;
+    --border: #26334d;
+    --border-focus: #0284c7;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent-cyan: #0284c7;
+    --accent-cyan-hover: #0369a1;
+    --accent-orange: #f97316;
+    --accent-orange-hover: #ea580c;
+    --accent-green: #10b981;
+    --accent-green-hover: #059669;
+    --accent-red: #ef4444;
+    --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.45;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* SCROLLBARS */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg-main); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  /* TOP BAR */
+  header.topbar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, var(--accent-cyan), #0369a1);
+    color: #fff;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #f8fafc;
+  }
+
+  .brand span {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* BUTTONS */
+  button {
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 7px 12px;
+    background: var(--bg-input);
+    color: var(--text-main);
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:hover {
+    background: var(--bg-hover);
+    border-color: var(--text-muted);
+  }
+
+  button.btn-cyan {
+    background: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+  button.btn-cyan:hover { background: var(--accent-cyan-hover); }
+
+  button.btn-orange {
+    background: rgba(249, 115, 22, 0.15);
+    border-color: var(--accent-orange);
+    color: var(--accent-orange);
+  }
+  button.btn-orange:hover {
+    background: var(--accent-orange);
+    color: #fff;
+  }
+
+  button.btn-green {
+    background: var(--accent-green);
+    border-color: var(--accent-green);
+    color: #052e16;
+    font-weight: 700;
+  }
+  button.btn-green:hover { background: var(--accent-green-hover); color: #fff; }
+
+  button.btn-danger {
+    border-color: rgba(239, 68, 68, 0.4);
+    color: var(--accent-red);
+  }
+  button.btn-danger:hover {
+    background: var(--accent-red);
+    color: #fff;
+  }
+
+  /* MAIN LAYOUT */
+  .workspace {
+    display: grid;
+    grid-template-columns: 62% 38%;
+    gap: 16px;
+    padding: 16px 20px;
+    max-width: 1800px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  @media (max-width: 1150px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .right-column {
+      position: static !important;
+    }
+  }
+
+  .left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .right-column {
+    position: sticky;
+    top: 68px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: calc(100vh - 84px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  /* PANELS / CARDS */
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title .num {
+    background: var(--bg-input);
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* FORM GRIDS & INPUTS */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .field label span.unit {
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+
+  input, select, textarea {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-main);
+    padding: 8px 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  input.mono, textarea.mono {
+    font-family: var(--font-mono);
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 68px;
+  }
+
+  /* TABS FOR TELEMETRY */
+  .tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+  }
+
+  .tab-btn.active {
+    background: rgba(2, 132, 199, 0.18);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  .tab-btn.has-data::after {
+    content: "●";
+    color: var(--accent-green);
+    font-size: 9px;
+    margin-left: 4px;
+  }
+
+  .tab-pane {
+    display: none;
+  }
+
+  .tab-pane.active {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CHECKBOXES GRID */
+  .checkbox-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .chk-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    user-select: none;
+  }
+
+  .chk-item:hover {
+    border-color: var(--accent-cyan);
+  }
+
+  .chk-item input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+  }
+
+  /* OEM QUICK SEARCH */
+  .oem-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* IMAGE VIEWER / DROPZONE */
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    background: var(--bg-input);
+    padding: 14px;
+    text-align: center;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 12px;
+  }
+
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent-cyan);
+    background: rgba(2, 132, 199, 0.08);
+    color: #fff;
+  }
+
+  .evidence-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .evidence-thumb {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+    height: 75px;
+    background: #000;
+  }
+
+  .evidence-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: zoom-in;
+    transition: transform 0.2s;
+  }
+
+  .evidence-thumb img:hover {
+    transform: scale(1.06);
+  }
+
+  .evidence-thumb .del-img {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    background: rgba(239, 68, 68, 0.9);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  /* PROMPT CONSOLE */
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--bg-input);
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 4px;
+    font-size: 11.5px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .mode-btn.active {
+    background: var(--accent-cyan);
+    color: #fff;
+  }
+
+  .mode-btn.active[data-mode="cliente"] {
+    background: var(--accent-green);
+    color: #052e16;
+  }
+
+  .mode-btn.active[data-mode="auditoria"] {
+    background: var(--accent-orange);
+    color: #fff;
+  }
+
+  #promptOutput {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    min-height: 280px;
+    max-height: 400px;
+    background: #060911;
+    color: #cbd5e1;
+    border: 1px solid var(--border);
+  }
+
+  .console-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* MODALS & DRAWERS */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(3px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+  }
+
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-header h3 {
+    font-size: 15px;
+    color: #fff;
+  }
+
+  .modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* CALCULATOR CARDS */
+  .calc-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+  }
+
+  .calc-box h4 {
+    color: var(--accent-cyan);
+    font-size: 13px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+
+  .calc-result {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: rgba(2, 132, 199, 0.1);
+    border-left: 3px solid var(--accent-cyan);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  /* DB CASE LIST */
+  .case-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .case-item:hover {
+    border-color: var(--accent-cyan);
+  }
+
+  .case-meta strong {
+    color: #fff;
+    font-size: 13px;
+  }
+
+  .case-meta p {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+  }
+
+  /* LIGHTBOX ZOOM */
+  #lightboxModal img {
+    max-width: 92vw;
+    max-height: 85vh;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  }
+
+  /* TOAST NOTIFICATION */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--bg-panel);
+    border: 1px solid var(--accent-green);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.25s ease;
+    z-index: 999;
+  }
+
+  #toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">OEM-DIAG PRO</div>
+    <div>
+      <h1>Estación de Diagnóstico Vehicular & Ingeniería</h1>
+      <span>Telemetría Multimodal • Análisis OEM • Síntesis IA</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button type="button" onclick="openModal('scannerModal')" class="btn-orange">⚡ Importar Escáner</button>
+    <button type="button" onclick="openModal('calcModal')">🧮 Calculadoras Ing.</button>
+    <button type="button" onclick="openModal('dbModal')">🗄️ Historial Local (<span id="dbCount">0</span>)</button>
+    <button type="button" onclick="saveCurrentCase()" class="btn-cyan">💾 Guardar Caso</button>
+    <button type="button" onclick="resetForm()" class="btn-danger">🗑️ Limpiar</button>
+  </div>
+</header>
+
+<!-- MAIN WORKSPACE -->
+<main class="workspace">
+
+  <!-- LEFT COLUMN: DATA CAPTURE & TELEMETRY (62%) -->
+  <div class="left-column">
+
+    <!-- MÓDULO 1: IDENTIFICACIÓN Y TREN MOTRIZ -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="num">M1</span> Identificación Vehicular y Tren Motriz</div>
+        <span style="font-size:11px; color:var(--text-dim);">Datos base para correlación OEM</span>
+      </div>
+      <div class="grid-4" style="margin-bottom: 12px;">
+        <div class="field">
+          <label>Patente / Placa</label>
+          <input type="text" id="v_plate" class="mono" placeholder="Ej: ABCD-12" oninput="updateLivePrompt()">
+        </div>
+        <div class="field">
+          <label>Marca</label>
+          <input type="text" id="v_make" placeholder="Ej: Volkswagen" oninput="updateLivePrompt()">
+        </div>
+        <div class="field">
+          <label>Modelo</label>
+          <input type="text" id="v_model" placeholder="Ej: Tiguan 2.0 TSI" oninput="updateLivePrompt()">
+        </div>
+        <div class="field">
+          <label>Año</label>
+          <input type="number" id="v_year" class="mono" placeholder="Ej: 2019" oninput="updateLivePrompt()">
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="field">
+          <label>Kilometraje <span class="unit">km</span></label>
+          <input type="number" id="v_odo" class="mono" placeholder="Ej: 118500" oninput="updateLivePrompt()">
+        </div>
+        <div class="field">
+          <label>VIN (17 Dígitos) <span class="unit" id="vinCounter">0/17</span></label>
+          <input type="text" id="v_vin" class="mono" maxlength="17" placeholder="WVWZZZ..." style="text-transform:uppercase;" oninput="handleVinInput(this)">
+        </div>
+        <div class="field">
+          <label>Código Motor / Cilindrada</label>
+          <input type="text" id="v_engine" class="mono" placeholder="Ej: CZPA 2.0L" oninput="updateLivePrompt()">
+        </div>
+        <div class="field">
+          <label>Arquitectura Tren Motriz</label>
+          <select id="v_arch" onchange="updateLivePrompt()">
+            <option value="">-- Seleccionar --</option>
+            <option value="Gasolina GDI (Inyección Directa)">Gasolina GDI (Inyección Directa)</option>
+            <option value="Gasolina MPFI (Inyección Multipunto)">Gasolina MPFI (Inyección Multipunto)</option>
+            <option value="Gasolina Dual (GDI + MPFI)">Gasolina Dual (GDI + MPFI)</option>
+            <option value="Diésel CRDI (Common Rail)">Diésel CRDI (Common Rail)</option>
+            <option value="Híbrido HEV / PHEV">Híbrido HEV / PHEV</option>
+            <option value="Eléctrico Puro BEV">Eléctrico Puro BEV</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: TELEMETRÍA POR ESPECIALIDAD -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="num">M2</span> Telemetría y Datos en Vivo (PIDs / Mediciones)</div>
+        <span style="font-size:11px; color:var(--accent-cyan);">Solo se exportan campos con datos</span>
+      </div>
+
+      <div class="tabs-nav" id="telemetryTabs">
+        <button type="button" class="tab-btn active" data-tab="tab-gas">⛽ Gasolina</button>
+        <button type="button" class="tab-btn" data-tab="tab-diesel">🛢️ Diésel CRDI</button>
+        <button type="button" class="tab-btn" data-tab="tab-trans">⚙️ Transmisión</button>
+        <button type="button" class="tab-btn" data-tab="tab-ev">⚡ Híbrido / EV</button>
+        <button type="button" class="tab-btn" data-tab="tab-abs">🛑 Frenos ABS/ESP</button>
+        <button type="button" class="tab-btn" data-tab="tab-can">🔌 Redes CAN</button>
+        <button type="button" class="tab-btn" data-tab="tab-ac">❄️ Climatización A/C</button>
+      </div>
+
+      <!-- TAB 1: GASOLINA -->
+      <div class="tab-pane active" id="tab-gas">
+        <div class="grid-4">
+          <div class="field"><label>STFT Banco 1 <span class="unit">%</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="STFT Banco 1 (%)" placeholder="Ej: +14.8%"></div>
+          <div class="field"><label>LTFT Banco 1 <span class="unit">%</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="LTFT Banco 1 (%)" placeholder="Ej: +18.2%"></div>
+          <div class="field"><label>STFT Banco 2 <span class="unit">%</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="STFT Banco 2 (%)" placeholder="Ej: +2.1%"></div>
+          <div class="field"><label>LTFT Banco 2 <span class="unit">%</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="LTFT Banco 2 (%)" placeholder="Ej: +1.5%"></div>
+          <div class="field"><label>MAF Ralentí <span class="unit">g/s</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="MAF Ralentí (g/s)" placeholder="Ej: 2.45 g/s"></div>
+          <div class="field"><label>MAP Ralentí <span class="unit">kPa</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="MAP Ralentí (kPa)" placeholder="Ej: 34 kPa"></div>
+          <div class="field"><label>Presión Baja Comb. <span class="unit">PSI/bar</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="Presión Baja Combustible" placeholder="Ej: 58 PSI / 4.0 bar"></div>
+          <div class="field"><label>Presión Riel GDI <span class="unit">bar</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="Presión Riel GDI (bar)" placeholder="Ej: Obj 40 / Real 39.5"></div>
+          <div class="field"><label>Sensor O2 / Lambda <span class="unit">V / λ</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="Sensor O2 / Lambda" placeholder="Ej: B1S1 λ 1.08 / B1S2 0.15V"></div>
+          <div class="field"><label>Avance Encendido <span class="unit">°</span></label><input type="text" class="mono telem-input" data-group="Gasolina" data-label="Avance Encendido (°)" placeholder="Ej: +12.5°"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DIÉSEL CRDI -->
+      <div class="tab-pane" id="tab-diesel">
+        <div class="grid-3">
+          <div class="field"><label>Presión Riel Obj vs Real <span class="unit">bar</span></label><input type="text" class="mono telem-input" data-group="Diésel CRDI" data-label="Presión Riel (Obj vs Real)" placeholder="Ej: Obj 320 / Real 245 bar"></div>
+          <div class="field"><label>Corrección Inyectores <span class="unit">mm³/emb</span></label><input type="text" class="mono telem-input" data-group="Diésel CRDI" data-label="Corrección Inyectores (mm³/emb)" placeholder="Ej: C1:+0.4 C2:-0.3 C3:+3.8 C4:-1.1"></div>
+          <div class="field"><label>Retorno Físico Probetas <span class="unit">ml/min</span></label><input type="text" class="mono telem-input" data-group="Diésel CRDI" data-label="Retorno Físico Inyectores (ml/min)" placeholder="Ej: C1:15 C2:18 C3:65 C4:16"></div>
+          <div class="field"><label>Presión Turbo Obj vs Real <span class="unit">mbar/bar</span></label><input type="text" class="mono telem-input" data-group="Diésel CRDI" data-label="Presión Turbo (Obj vs Real)" placeholder="Ej: Obj 2200 / Real 1650 mbar"></div>
+          <div class="field"><label>Saturación DPF / Pres. Dif. <span class="unit">g/% | hPa</span></label><input type="text" class="mono telem-input" data-group="Diésel CRDI" data-label="Saturación DPF y Presión Diferencial" placeholder="Ej: Hollín 38g (85%) | ΔP 45 hPa ralentí"></div>
+          <div class="field"><label>Temp. EGT Pre/Post Turbo <span class="unit">°C</span></label><input type="text" class="mono telem-input" data-group="Diésel CRDI" data-label="Temp. EGT Pre/Post Turbo (°C)" placeholder="Ej: T1: 280°C / T3: 240°C"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TRANSMISIÓN -->
+      <div class="tab-pane" id="tab-trans">
+        <div class="grid-3">
+          <div class="field"><label>Modelo de Caja</label><input type="text" class="mono telem-input" data-group="Transmisión" data-label="Modelo de Transmisión" placeholder="Ej: DQ250 / ZF 8HP45 / CVT JF011E"></div>
+          <div class="field"><label>Temperatura ATF <span class="unit">°C</span></label><input type="text" class="mono telem-input" data-group="Transmisión" data-label="Temperatura ATF (°C)" placeholder="Ej: 96°C"></div>
+          <div class="field"><label>Presión de Línea <span class="unit">bar / PSI</span></label><input type="text" class="mono telem-input" data-group="Transmisión" data-label="Presión de Línea" placeholder="Ej: Obj 11.5 bar / Real 8.2 bar"></div>
+          <div class="field"><label>Marcha / Transición del Fallo</label><input type="text" class="telem-input" data-group="Transmisión" data-label="Marcha/Transición del Fallo" placeholder="Ej: Golpe fuerte en reducción 3ª -> 2ª"></div>
+          <div class="field"><label>Estado Solenoides / Corriente <span class="unit">mA</span></label><input type="text" class="mono telem-input" data-group="Transmisión" data-label="Estado Solenoides" placeholder="Ej: N215: 650mA / EPC fuera de rango"></div>
+          <div class="field"><label>Deslizamiento TCC <span class="unit">RPM</span></label><input type="text" class="mono telem-input" data-group="Transmisión" data-label="Deslizamiento TCC (RPM)" placeholder="Ej: 180 RPM en bloqueo"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: HÍBRIDO / EV -->
+      <div class="tab-pane" id="tab-ev">
+        <div class="grid-3">
+          <div class="field"><label>Voltaje Total Pack HV <span class="unit">V</span></label><input type="text" class="mono telem-input" data-group="Híbrido/EV" data-label="Voltaje Total Pack HV (V)" placeholder="Ej: 356.4 V (SOC 68%)"></div>
+          <div class="field"><label>Desbalanceo Celdas ΔV <span class="unit">mV</span></label><input type="text" class="mono telem-input" data-group="Híbrido/EV" data-label="Desbalanceo Celdas ΔV (mV)" placeholder="Ej: Max 3.72V / Min 3.59V (Δ 130mV)"></div>
+          <div class="field"><label>Resistencia Aislamiento <span class="unit">kΩ / MΩ</span></label><input type="text" class="mono telem-input" data-group="Híbrido/EV" data-label="Resistencia de Aislamiento" placeholder="Ej: 420 kΩ (Umbral fallo < 500 kΩ)"></div>
+          <div class="field"><label>Temp. Mín/Máx Batería <span class="unit">°C</span></label><input type="text" class="mono telem-input" data-group="Híbrido/EV" data-label="Temp. Mín/Máx Batería (°C)" placeholder="Ej: Min 28°C / Max 44°C"></div>
+          <div class="field"><label>Temp. Inversor / MG1-MG2 <span class="unit">°C</span></label><input type="text" class="mono telem-input" data-group="Híbrido/EV" data-label="Temp. Inversor/Motores (°C)" placeholder="Ej: Inversor 62°C / MG2 78°C"></div>
+          <div class="field"><label>Contactores SMR / Cargador OBC</label><input type="text" class="telem-input" data-group="Híbrido/EV" data-label="Estado Contactores y OBC" placeholder="Ej: SMR2 no cierra / OBC sin pilot CP"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: FRENOS ABS/ESP -->
+      <div class="tab-pane" id="tab-abs">
+        <div class="grid-3">
+          <div class="field"><label>Velocidad Ruedas WSS <span class="unit">km/h</span></label><input type="text" class="mono telem-input" data-group="ABS/ESP" data-label="Velocidad Ruedas WSS (km/h)" placeholder="Ej: FL:40 FR:40 RL:40 RR:0"></div>
+          <div class="field"><label>Sensor Ángulo Dirección SAS <span class="unit">°</span></label><input type="text" class="mono telem-input" data-group="ABS/ESP" data-label="Sensor Ángulo Dirección SAS (°)" placeholder="Ej: -14.5° con volante recto"></div>
+          <div class="field"><label>Presión Circuito Freno <span class="unit">bar</span></label><input type="text" class="mono telem-input" data-group="ABS/ESP" data-label="Presión Circuito Freno (bar)" placeholder="Ej: 0.4 bar en reposo / 85 bar pisado"></div>
+          <div class="field"><label>Sensor Yaw Rate / G Lateral</label><input type="text" class="mono telem-input" data-group="ABS/ESP" data-label="Yaw Rate / Acelerómetro" placeholder="Ej: Yaw +2.1 °/s detenido"></div>
+          <div class="field" style="grid-column: span 2;"><label>Síntoma Hidráulico / Pedal</label><input type="text" class="telem-input" data-group="ABS/ESP" data-label="Síntoma Hidráulico/Pedal" placeholder="Ej: Pedal esponjoso tras purga, activación prematura ABS a baja velocidad"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: REDES CAN -->
+      <div class="tab-pane" id="tab-can">
+        <div class="grid-3">
+          <div class="field"><label>Resistencia Terminación 6-14 <span class="unit">Ω</span></label><input type="text" class="mono telem-input" data-group="Redes CAN" data-label="Resistencia Terminación Pins 6-14 (Ω)" placeholder="Ej: 120.4 Ω (bus abierto)"></div>
+          <div class="field"><label>Voltaje CAN High (Pin 6) <span class="unit">V</span></label><input type="text" class="mono telem-input" data-group="Redes CAN" data-label="Voltaje CAN High Pin 6 (V)" placeholder="Ej: 2.65 V promedio / 3.5V pico"></div>
+          <div class="field"><label>Voltaje CAN Low (Pin 14) <span class="unit">V</span></label><input type="text" class="mono telem-input" data-group="Redes CAN" data-label="Voltaje CAN Low Pin 14 (V)" placeholder="Ej: 2.35 V promedio / 1.5V pico"></div>
+          <div class="field"><label>Módulos Sin Comunicación</label><input type="text" class="mono telem-input" data-group="Redes CAN" data-label="Módulos Sin Comunicación" placeholder="Ej: TCM, ABS, SAS no responden en topología"></div>
+          <div class="field" style="grid-column: span 2;"><label>Observación Osciloscopio (Forma de Onda)</label><input type="text" class="telem-input" data-group="Redes CAN" data-label="Observación Osciloscopio CAN" placeholder="Ej: Señal CAN-L arrastrada a 12V intermitente, bit dominante deformado"></div>
+        </div>
+      </div>
+
+      <!-- TAB 7: CLIMATIZACIÓN A/C -->
+      <div class="tab-pane" id="tab-ac">
+        <div class="grid-3">
+          <div class="field"><label>Presión Baja (LP) <span class="unit">PSI</span></label><input type="text" class="mono telem-input" data-group="Climatización A/C" data-label="Presión Baja A/C (PSI)" placeholder="Ej: 65 PSI"></div>
+          <div class="field"><label>Presión Alta (HP) <span class="unit">PSI</span></label><input type="text" class="mono telem-input" data-group="Climatización A/C" data-label="Presión Alta A/C (PSI)" placeholder="Ej: 115 PSI"></div>
+          <div class="field"><label>Temp. Ambiente vs Rejilla <span class="unit">°C</span></label><input type="text" class="mono telem-input" data-group="Climatización A/C" data-label="Temp. Ambiente vs Rejilla (°C)" placeholder="Ej: Amb 31°C / Rejilla 24°C"></div>
+          <div class="field"><label>Tipo Compresor / Válvula Control</label><input type="text" class="telem-input" data-group="Climatización A/C" data-label="Compresor / Válvula Control" placeholder="Ej: Variable sin clutch, válvula PWM al 85% (0.72A)"></div>
+          <div class="field" style="grid-column: span 2;"><label>Estado Electroventiladores</label><input type="text" class="telem-input" data-group="Climatización A/C" data-label="Estado Electroventiladores" placeholder="Ej: Ventilador 1 gira baja velocidad, Ventilador 2 inoperativo"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: CONDICIONES OPERACIONALES Y SINTOMATOLOGÍA -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="num">M3</span> Condiciones Operacionales, Síntomas y DTC</div>
+      </div>
+
+      <label style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">Condiciones en las que ocurre la falla:</label>
+      <div class="checkbox-group" id="condCheckboxes">
+        <label class="chk-item"><input type="checkbox" value="Arranque / Motor en frío" onchange="updateLivePrompt()"> En frío</label>
+        <label class="chk-item"><input type="checkbox" value="Temperatura operativa (>85°C)" onchange="updateLivePrompt()"> En caliente (&gt;85°C)</label>
+        <label class="chk-item"><input type="checkbox" value="En ralentí" onchange="updateLivePrompt()"> Ralentí</label>
+        <label class="chk-item"><input type="checkbox" value="Bajo carga / Aceleración" onchange="updateLivePrompt()"> Bajo carga</label>
+        <label class="chk-item"><input type="checkbox" value="Velocidad crucero constante" onchange="updateLivePrompt()"> Velocidad crucero</label>
+        <label class="chk-item"><input type="checkbox" value="Falla permanente / Presente" onchange="updateLivePrompt()"> Permanente</label>
+        <label class="chk-item"><input type="checkbox" value="Falla intermitente / Aleatoria" onchange="updateLivePrompt()"> Intermitente</label>
+        <label class="chk-item"><input type="checkbox" value="Con humedad / Lluvia / Lavado" onchange="updateLivePrompt()"> Con humedad / lluvia</label>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Síntomas Detallados (Reporte Cliente + Percepción Técnico)</label>
+          <textarea id="s_symptoms" placeholder="Describa ruidos, vibraciones, pérdida de potencia, modo emergencia (limp mode), humo, olores..." oninput="updateLivePrompt()"></textarea>
+        </div>
+        <div class="field">
+          <label>Códigos DTC Activos/Pendientes + Datos Freeze Frame</label>
+          <textarea id="s_dtc" class="mono" placeholder="Ej: P0171 - Sistema demasiado pobre Banco 1&#10;Freeze Frame: RPM 2150, Carga 48%, Coolant 91°C, Vel 64 km/h" oninput="updateLivePrompt()"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 4: HISTORIAL Y PRUEBAS PREVIAS -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="num">M4</span> Historial Reciente y Pruebas Físicas Realizadas</div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Mantenimientos / Reparaciones Recientes (Últimos 5.000 km)</label>
+          <textarea id="h_maint" placeholder="Ej: Cambio de distribución, bujías nuevas OEM, limpieza de cuerpo de aceleración, cambio de batería..." oninput="updateLivePrompt()"></textarea>
+        </div>
+        <div class="field">
+          <label>Pruebas Físicas Ya Realizadas y Resultados</label>
+          <textarea id="h_tests" placeholder="Ej: Prueba de humo en admisión sin fugas, compresión 165 PSI parejos, alimentación 12.4V OK en sensor MAF..." oninput="updateLivePrompt()"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 5: CIERRE DE CASO Y RESOLUCIÓN REAL -->
+    <section class="card" style="border-color: rgba(249, 115, 22, 0.45);">
+      <div class="card-header">
+        <div class="card-title"><span class="num" style="border-color:var(--accent-orange); color:var(--accent-orange);">M5</span> Cierre de Caso y Resolución Real (Feedback de Taller)</div>
+        <span style="font-size:11px; color:var(--accent-orange);">Habilita Modo 3: Auditoría</span>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Causa Raíz Confirmada</label>
+          <input type="text" id="r_root" placeholder="Ej: Diafragma válvula PCV roto" oninput="updateLivePrompt()">
+        </div>
+        <div class="field">
+          <label>Prueba Definitiva que la Detectó</label>
+          <input type="text" id="r_proof" placeholder="Ej: Vacuómetro en tapa válvulas (-14 inHg)" oninput="updateLivePrompt()">
+        </div>
+        <div class="field">
+          <label>Horas / Costo Invertidos</label>
+          <input type="text" id="r_cost" class="mono" placeholder="Ej: 3.5 hrs / $185 USD" oninput="updateLivePrompt()">
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- RIGHT COLUMN: STICKY OEM TOOLS, EVIDENCE & PROMPT CONSOLE (38%) -->
+  <aside class="right-column">
+
+    <!-- BUSCADOR INTELIGENTE OEM -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">🔍 Consulta Rápida OEM & TSB</div>
+      </div>
+      <div class="field">
+        <label>Componente / Pieza Sospechosa / Sistema</label>
+        <input type="text" id="oem_part" placeholder="Ej: Válvula PCV, Bomba Alta Presión, Pinout ECU...">
+      </div>
+      <div class="oem-buttons">
+        <button type="button" onclick="searchOEM('partsouq')" title="Buscar catálogo despiece por VIN en Partsouq">📦 Catálogo Partsouq (VIN)</button>
+        <button type="button" onclick="searchOEM('catcar')" title="Buscar en Catcar OEM">⚙️ Catálogo Catcar OEM</button>
+        <button type="button" onclick="searchOEM('pinout')" title="Buscar diagramas eléctricos y pinouts">📐 Diagramas / Pinouts</button>
+        <button type="button" onclick="searchOEM('tsb')" class="btn-orange" title="Buscar boletines técnicos por vehículo y DTC">📋 Boletines TSB + DTC</button>
+      </div>
+    </section>
+
+    <!-- VISOR LOCAL DE PLANOS Y EVIDENCIAS -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">🖼️ Visor de Osciloscopio / Esquemas</div>
+        <span style="font-size:11px; color:var(--text-dim);">Clic en imagen para Zoom</span>
+      </div>
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileEvidenceInput').click()">
+        Arrastra capturas de osciloscopio, diagramas o fotos aquí (o haz clic para seleccionar)
+        <input type="file" id="fileEvidenceInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)">
+      </div>
+      <div class="evidence-gallery" id="evidenceGallery"></div>
+    </section>
+
+    <!-- CONSOLA GENERADORA DE PROMPTS -->
+    <section class="card" style="border-color: var(--accent-cyan);">
+      <div class="card-header">
+        <div class="card-title">🧠 Consola de Ingeniería IA</div>
+      </div>
+
+      <div class="mode-selector" id="modeSelector">
+        <button type="button" class="mode-btn active" data-mode="ingeniero" onclick="setPromptMode('ingeniero')">🔧 Ing. Diagnóstico</button>
+        <button type="button" class="mode-btn" data-mode="cliente" onclick="setPromptMode('cliente')">🤝 Informe Cliente</button>
+        <button type="button" class="mode-btn" data-mode="auditoria" onclick="setPromptMode('auditoria')">📊 Auditoría Post</button>
+      </div>
+
+      <textarea id="promptOutput" readonly></textarea>
+
+      <div class="console-actions">
+        <button type="button" class="btn-cyan" onclick="copyPrompt()">📋 Copiar Prompt</button>
+        <button type="button" class="btn-green" onclick="exportTechSheet()">📄 Exportar Ficha (.txt)</button>
+      </div>
+    </section>
+
+  </aside>
+
+</main>
+
+<!-- ===================================================================== -->
+<!-- MODAL 1: IMPORTADOR INTELIGENTE DE ESCÁNER (AUTO-PARSER REGEX)        -->
+<!-- ===================================================================== -->
+<div class="modal-backdrop" id="scannerModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>⚡ Importador Inteligente de Escáner OBD2 (Auto-Parser)</h3>
+      <button type="button" onclick="closeModal('scannerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px; color:var(--text-muted);">
+        Pega el reporte en texto plano exportado desde Launch, Autel, Thinkcar, VCDS, Topdon o ELM327. El motor extraerá automáticamente el <strong>VIN (17 caracteres)</strong>, todos los <strong>códigos DTC ([P/B/C/U]XXXX)</strong>, año y kilometraje detectados.
+      </p>
+      <textarea id="rawScannerText" class="mono" style="min-height:200px;" placeholder="Ejemplo de texto crudo:&#10;Vehicle: VOLKSWAGEN Tiguan 2019&#10;VIN: WVWZZZ5NZKW123456&#10;Odometer: 118500 km&#10;DTC Report:&#10;P0171 - Fuel Trim System Lean Bank 1 (Active/Static)&#10;P2279 - Intake Air System Leak (Pending)&#10;U0101 - Lost Communication with TCM"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" onclick="closeModal('scannerModal')">Cancelar</button>
+        <button type="button" class="btn-orange" onclick="parseScannerReport()">⚙️ Procesar Reporte y Rellenar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 2: SUITE DE CALCULADORAS DE INGENIERÍA AUTOMOTRIZ               -->
+<!-- ===================================================================== -->
+<div class="modal-backdrop" id="calcModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>🧮 Suite de Calculadoras de Ingeniería Automotriz</h3>
+      <button type="button" onclick="closeModal('calcModal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- CALC 1: EFICIENCIA VOLUMÉTRICA (VE %) -->
+      <div class="calc-box">
+        <h4>1. Eficiencia Volumétrica Real (VE %) — Diagnóstico MAF / Restricción</h4>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div class="field"><label>Cilindrada <span class="unit">Litros</span></label><input type="number" id="ve_disp" step="0.1" value="2.0" oninput="calcVE()"></div>
+          <div class="field"><label>Régimen Motor <span class="unit">RPM</span></label><input type="number" id="ve_rpm" value="2500" oninput="calcVE()"></div>
+          <div class="field"><label>Flujo MAF Medido <span class="unit">g/s</span></label><input type="number" id="ve_maf" step="0.1" value="38.5" oninput="calcVE()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Temp. Aire Admisión (IAT) <span class="unit">°C</span></label><input type="number" id="ve_iat" value="30" oninput="calcVE()"></div>
+          <div class="field"><label>Presión Barométrica <span class="unit">kPa</span></label><input type="number" id="ve_baro" value="101.3" oninput="calcVE()"></div>
+        </div>
+        <div class="calc-result" id="ve_output">Ingrese valores para calcular VE%...</div>
+      </div>
+
+      <!-- CALC 2: LEY DE OHM Y CAÍDA DE TENSIÓN -->
+      <div class="calc-box">
+        <h4>2. Ley de Ohm, Corriente y Caída de Tensión en Actuadores</h4>
+        <div class="grid-3">
+          <div class="field"><label>Voltaje Fuente <span class="unit">V</span></label><input type="number" id="ohm_v" step="0.1" value="13.8" oninput="calcOhm()"></div>
+          <div class="field"><label>Resistencia Bobina <span class="unit">Ω</span></label><input type="number" id="ohm_r" step="0.1" value="12.5" oninput="calcOhm()"></div>
+          <div class="field"><label>Resistencia Parásita Cable <span class="unit">Ω</span></label><input type="number" id="ohm_rpar" step="0.1" value="0.4" oninput="calcOhm()"></div>
+        </div>
+        <div class="calc-result" id="ohm_output">Ingrese valores para calcular...</div>
+      </div>
+
+      <!-- CALC 3: CONVERSOR TÉCNICO BIDIRECCIONAL -->
+      <div class="calc-box">
+        <h4>3. Conversor Técnico Instantáneo (Presión y Temperatura)</h4>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="field"><label>PSI</label><input type="number" id="conv_psi" step="0.1" placeholder="PSI" oninput="convertPressure('psi')"></div>
+          <div class="field"><label>bar</label><input type="number" id="conv_bar" step="0.01" placeholder="bar" oninput="convertPressure('bar')"></div>
+          <div class="field"><label>kPa</label><input type="number" id="conv_kpa" step="0.1" placeholder="kPa" oninput="convertPressure('kpa')"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Grados Celsius (°C)</label><input type="number" id="conv_c" step="0.1" placeholder="°C" oninput="convertTemp('c')"></div>
+          <div class="field"><label>Grados Fahrenheit (°F)</label><input type="number" id="conv_f" step="0.1" placeholder="°F" oninput="convertTemp('f')"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 3: GESTOR DE BASE DE DATOS LOCAL (LOCALSTORAGE + JSON)          -->
+<!-- ===================================================================== -->
+<div class="modal-backdrop" id="dbModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>🗄️ Base de Datos Local de Casos de Taller</h3>
+      <button type="button" onclick="closeModal('dbModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
+        <input type="text" id="dbSearch" placeholder="🔍 Buscar por Patente, VIN, Modelo o DTC (ej: P0171)..." style="flex:1; min-width:220px;" oninput="renderCasesList()">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-cyan" onclick="exportDBJson()">⬇️ Exportar BD (.json)</button>
+          <button type="button" onclick="document.getElementById('importJsonInput').click()">⬆️ Importar BD (.json)</button>
+          <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importDBJson(this)">
+        </div>
+      </div>
+      <div id="casesListContainer" style="display:flex; flex-direction:column; gap:8px; max-height:380px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 4: LIGHTBOX ZOOM PARA IMÁGENES / OSCILOSCOPIO                   -->
+<!-- ===================================================================== -->
+<div class="modal-backdrop" id="lightboxModal" onclick="closeModal('lightboxModal')">
+  <div style="position:relative; text-align:center;" onclick="event.stopPropagation()">
+    <button type="button" onclick="closeModal('lightboxModal')" style="position:absolute; top:-36px; right:0; background:var(--accent-red); color:#fff; border:none;">✕ Cerrar Zoom</button>
+    <img id="lightboxImg" src="" alt="Evidencia Ampliada">
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">Notificación</div>
+
+<script>
+/* ==========================================================================
+   ESTADO GLOBAL Y CONFIGURACIÓN
+   ========================================================================== */
+const DB_KEY = 'oem_diag_pro_cases_v1';
+let currentPromptMode = 'ingeniero';
+let evidenceImages = []; // Array de DataURLs en memoria para el caso activo
+
+/* ==========================================================================
+   INICIALIZACIÓN DE EVENTOS
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  initDropzone();
+  initTelemetryListeners();
+  updateDBCounter();
+  calcVE();
+  calcOhm();
+  updateLivePrompt();
+});
+
+// Sistema de Pestañas de Telemetría
+function initTabs() {
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// Escuchar cambios en todos los inputs de telemetría para actualizar indicadores y prompt
+function initTelemetryListeners() {
+  const inputs = document.querySelectorAll('.telem-input');
+  inputs.forEach(inp => {
+    inp.addEventListener('input', () => {
+      updateTabIndicators();
+      updateLivePrompt();
+    });
+  });
+}
+
+// Marca con punto verde las pestañas que tienen al menos un campo rellenado
+function updateTabIndicators() {
+  document.querySelectorAll('.tab-pane').forEach(pane => {
+    const hasValue = Array.from(pane.querySelectorAll('.telem-input')).some(i => i.value.trim() !== '');
+    const btn = document.querySelector(`.tab-btn[data-tab="${pane.id}"]`);
+    if (btn) {
+      btn.classList.toggle('has-data', hasValue);
+    }
+  });
+}
+
+// Contador de caracteres VIN
+function handleVinInput(el) {
+  el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const len = el.value.length;
+  const counter = document.getElementById('vinCounter');
+  counter.textContent = `${len}/17`;
+  counter.style.color = len === 17 ? 'var(--accent-green)' : 'var(--text-dim)';
+  updateLivePrompt();
+}
+
+/* ==========================================================================
+   MODALES Y NOTIFICACIONES
+   ========================================================================== */
+function openModal(id) {
+  if (id === 'dbModal') renderCasesList();
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.borderColor = isError ? 'var(--accent-red)' : 'var(--accent-green)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+/* ==========================================================================
+   1. IMPORTADOR INTELIGENTE DE ESCÁNER (AUTO-PARSER CON REGEX)
+   ========================================================================== */
+function parseScannerReport() {
+  const raw = document.getElementById('rawScannerText').value;
+  if (!raw.trim()) {
+    showToast('Pega primero el reporte del escáner.', true);
+    return;
+  }
+
+  let extractedCount = 0;
+
+  // 1. Detectar VIN (17 caracteres alfanuméricos estándar ISO 3779, excluye I, O, Q)
+  const vinMatch = raw.match(/\b[A-HJ-NPR-Z0-9]{17}\b/i);
+  if (vinMatch) {
+    const vinInput = document.getElementById('v_vin');
+    vinInput.value = vinMatch[0].toUpperCase();
+    handleVinInput(vinInput);
+    extractedCount++;
+  }
+
+  // 2. Detectar Códigos DTC ([PBCU][0-9]{4} o estándar hex/SAE)
+  const dtcRegex = /\b([PBCU][0-9]{4})\b/gi;
+  const lines = raw.split(/\r?\n/);
+  const foundDtcs = new Map();
+
+  lines.forEach(line => {
+    const matches = line.match(dtcRegex);
+    if (matches) {
+      matches.forEach(code => {
+        const upperCode = code.toUpperCase();
+        if (!foundDtcs.has(upperCode)) {
+          // Intentar conservar la descripción de esa línea limpiando espacios extra
+          const cleanLine = line.trim().replace(/\s+/g, ' ');
+          foundDtcs.set(upperCode, cleanLine.length > 6 ? cleanLine : upperCode);
+        }
+      });
+    }
+  });
+
+  if (foundDtcs.size > 0) {
+    const dtcField = document.getElementById('s_dtc');
+    const existing = dtcField.value.trim();
+    const parsedBlock = Array.from(foundDtcs.values()).join('\n');
+    dtcField.value = existing ? `${existing}\n${parsedBlock}` : parsedBlock;
+    extractedCount += foundDtcs.size;
+  }
+
+  // 3. Detectar Kilometraje (ej: 118500 km, Odometer: 85400)
+  const odoMatch = raw.match(/(?:odometer|kilometraje|km|mileage)[:\s]*([0-9]{1,3}(?:[.,][0-9]{3})*|[0-9]{4,7})\s*(?:km|mi)?/i);
+  if (odoMatch && !document.getElementById('v_odo').value) {
+    const cleanOdo = odoMatch[1].replace(/[.,]/g, '');
+    document.getElementById('v_odo').value = cleanOdo;
+    extractedCount++;
+  }
+
+  // 4. Detectar Año (1995 - 2027)
+  const yearMatch = raw.match(/\b(199[5-9]|20[0-2][0-7])\b/);
+  if (yearMatch && !document.getElementById('v_year').value) {
+    document.getElementById('v_year').value = yearMatch[1];
+    extractedCount++;
+  }
+
+  updateLivePrompt();
+  closeModal('scannerModal');
+  showToast(`✅ Reporte procesado: ${foundDtcs.size} DTCs y datos clave extraídos.`);
+}
+
+/* ==========================================================================
+   2. CALCULADORAS DE INGENIERÍA AUTOMOTRIZ
+   ========================================================================== */
+// Calculadora 1: Eficiencia Volumétrica (VE %)
+function calcVE() {
+  const disp = parseFloat(document.getElementById('ve_disp').value); // Litros
+  const rpm = parseFloat(document.getElementById('ve_rpm').value);
+  const maf = parseFloat(document.getElementById('ve_maf').value); // g/s
+  const iat = parseFloat(document.getElementById('ve_iat').value); // °C
+  const baro = parseFloat(document.getElementById('ve_baro').value); // kPa
+  const out = document.getElementById('ve_output');
+
+  if (!disp || !rpm || !maf || isNaN(iat) || !baro) {
+    out.textContent = 'Complete todos los campos numéricos.';
+    return;
+  }
+
+  // Densidad del aire (g/L) usando Ley de Gases Ideales: rho = P / (R_specific * T_kelvin)
+  // R_specific aire seco = 0.28705 J/(g·K) -> P en kPa, T en K
+  const tempK = iat + 273.15;
+  const airDensity = baro / (0.28705 * tempK); // g/L
+
+  // Flujo teórico de aire al 100% VE en motor 4 tiempos: (Disp * (RPM / 2) / 60) * densidad
+  const theoreticalAirFlow = ((disp * (rpm / 2)) / 60) * airDensity; // g/s
+  const vePercent = (maf / theoreticalAirFlow) * 100;
+
+  let diag = '';
+  let color = 'var(--accent-green)';
+  if (vePercent < 72) {
+    diag = '⚠️ BAJA VE (<72%): Posible sensor MAF sucio/sub-leyendo, fuga post-MAF, restricción en admisión o catalizador tapado.';
+    color = 'var(--accent-orange)';
+  } else if (vePercent > 102) {
+    diag = 'ℹ️ VE >102%: Motor sobrealimentado (Turbo/Compresor en carga) o lectura MAF inflada.';
+    color = 'var(--accent-cyan)';
+  } else {
+    diag = '✅ RANGO NOMINAL ASPIRADO (75% - 95%): Respiración volumétrica y lectura MAF coherentes.';
+  }
+
+  out.innerHTML = `Flujo Teórico 100%: <strong>${theoreticalAirFlow.toFixed(2)} g/s</strong> | VE Real: <strong style="color:${color}; font-size:14px;">${vePercent.toFixed(1)}%</strong><br><span style="color:${color};">${diag}</span>`;
+}
+
+// Calculadora 2: Ley de Ohm y Caída de Tensión
+function calcOhm() {
+  const v = parseFloat(document.getElementById('ohm_v').value);
+  const rLoad = parseFloat(document.getElementById('ohm_r').value);
+  const rPar = parseFloat(document.getElementById('ohm_rpar').value) || 0;
+  const out = document.getElementById('ohm_output');
+
+  if (!v || !rLoad || rLoad <= 0) {
+    out.textContent = 'Ingrese voltaje y resistencia válidos.';
+    return;
+  }
+
+  const rTotal = rLoad + rPar;
+  const current = v / rTotal; // Amperios
+  const vDropCable = current * rPar; // Caída de tensión en cableado/masa
+  const vActuator = current * rLoad; // Voltaje real que llega al actuador
+  const power = vActuator * current; // Watts
+
+  out.innerHTML = `Corriente Circuito: <strong>${current.toFixed(2)} A</strong> | Potencia Actuador: <strong>${power.toFixed(1)} W</strong><br>` +
+                  `Voltaje en Actuador: <strong>${vActuator.toFixed(2)} V</strong> | Caída en Línea/Masa: <strong style="color:${vDropCable > 0.5 ? 'var(--accent-red)' : 'var(--accent-green)'};">${vDropCable.toFixed(2)} V</strong>`;
+}
+
+// Calculadora 3: Conversor Técnico Bidireccional
+function convertPressure(source) {
+  const psiEl = document.getElementById('conv_psi');
+  const barEl = document.getElementById('conv_bar');
+  const kpaEl = document.getElementById('conv_kpa');
+
+  if (source === 'psi') {
+    const psi = parseFloat(psiEl.value);
+    if (isNaN(psi)) { barEl.value = ''; kpaEl.value = ''; return; }
+    barEl.value = (psi * 0.0689476).toFixed(3);
+    kpaEl.value = (psi * 6.89476).toFixed(1);
+  } else if (source === 'bar') {
+    const bar = parseFloat(barEl.value);
+    if (isNaN(bar)) { psiEl.value = ''; kpaEl.value = ''; return; }
+    psiEl.value = (bar * 14.5038).toFixed(2);
+    kpaEl.value = (bar * 100).toFixed(1);
+  } else if (source === 'kpa') {
+    const kpa = parseFloat(kpaEl.value);
+    if (isNaN(kpa)) { psiEl.value = ''; barEl.value = ''; return; }
+    psiEl.value = (kpa * 0.145038).toFixed(2);
+    barEl.value = (kpa * 0.01).toFixed(3);
+  }
+}
+
+function convertTemp(source) {
+  const cEl = document.getElementById('conv_c');
+  const fEl = document.getElementById('conv_f');
+
+  if (source === 'c') {
+    const c = parseFloat(cEl.value);
+    if (isNaN(c)) { fEl.value = ''; return; }
+    fEl.value = ((c * 9 / 5) + 32).toFixed(1);
+  } else if (source === 'f') {
+    const f = parseFloat(fEl.value);
+    if (isNaN(f)) { cEl.value = ''; return; }
+    cEl.value = ((f - 32) * 5 / 9).toFixed(1);
+  }
+}
+
+/* ==========================================================================
+   3. BASE DE DATOS LOCAL DE CASOS (LOCALSTORAGE + RESPALDO JSON)
+   ========================================================================== */
+function getCasesDB() {
+  try {
+    return JSON.parse(localStorage.getItem(DB_KEY)) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function setCasesDB(cases) {
+  localStorage.setItem(DB_KEY, JSON.stringify(cases));
+  updateDBCounter();
+}
+
+function updateDBCounter() {
+  document.getElementById('dbCount').textContent = getCasesDB().length;
+}
+
+function collectFormState() {
+  const telemetry = {};
+  document.querySelectorAll('.telem-input').forEach((inp, idx) => {
+    if (inp.value.trim() !== '') {
+      telemetry[idx] = inp.value;
+    }
+  });
+
+  const conditions = Array.from(document.querySelectorAll('#condCheckboxes input:checked')).map(c => c.value);
+
+  return {
+    plate: document.getElementById('v_plate').value.trim(),
+    make: document.getElementById('v_make').value.trim(),
+    model: document.getElementById('v_model').value.trim(),
+    year: document.getElementById('v_year').value.trim(),
+    odo: document.getElementById('v_odo').value.trim(),
+    vin: document.getElementById('v_vin').value.trim(),
+    engine: document.getElementById('v_engine').value.trim(),
+    arch: document.getElementById('v_arch').value,
+    telemetry,
+    conditions,
+    symptoms: document.getElementById('s_symptoms').value,
+    dtc: document.getElementById('s_dtc').value,
+    maint: document.getElementById('h_maint').value,
+    tests: document.getElementById('h_tests').value,
+    root: document.getElementById('r_root').value,
+    proof: document.getElementById('r_proof').value,
+    cost: document.getElementById('r_cost').value,
+    oemPart: document.getElementById('oem_part').value
+  };
+}
+
+function saveCurrentCase() {
+  const data = collectFormState();
+  if (!data.plate && !data.vin && !data.model) {
+    showToast('Ingresa al menos Patente, VIN o Modelo para guardar el caso.', true);
+    return;
+  }
+
+  const db = getCasesDB();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('es-CL') + ' ' + now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+  const id = (data.plate || data.vin || 'SIN-ID').toUpperCase() + '_' + now.getTime();
+
+  const record = {
+    id,
+    savedAt: dateStr,
+    title: `${data.plate || data.vin || 'S/P'} — ${data.make} ${data.model} (${data.year || 'S/A'})`.trim(),
+    data
+  };
+
+  db.unshift(record);
+  setCasesDB(db);
+  showToast('💾 Caso guardado en el historial local.');
+}
+
+function renderCasesList() {
+  const query = document.getElementById('dbSearch').value.toLowerCase().trim();
+  const container = document.getElementById('casesListContainer');
+  const db = getCasesDB();
+
+  const filtered = db.filter(c => {
+    const searchable = `${c.title} ${c.data.vin} ${c.data.dtc} ${c.data.symptoms}`.toLowerCase();
+    return searchable.includes(query);
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding:20px;">No hay casos guardados que coincidan con la búsqueda.</p>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(c => {
+    const dtcPreview = c.data.dtc ? c.data.dtc.split('\n')[0].substring(0, 48) : 'Sin DTC registrados';
+    return `
+      <div class="case-item">
+        <div class="case-meta">
+          <strong>${escapeHtml(c.title)}</strong>
+          <p>Fecha: ${c.savedAt} | VIN: ${escapeHtml(c.data.vin || 'N/A')} | ${escapeHtml(dtcPreview)}</p>
+        </div>
+        <div style="display:flex; gap:6px; shrink:0;">
+          <button type="button" class="btn-cyan" onclick="loadCase('${c.id}')">Cargar</button>
+          <button type="button" class="btn-danger" onclick="deleteCase('${c.id}')">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function loadCase(id) {
+  const db = getCasesDB();
+  const record = db.find(c => c.id === id);
+  if (!record) return;
+
+  resetForm(true);
+  const d = record.data;
+
+  document.getElementById('v_plate').value = d.plate || '';
+  document.getElementById('v_make').value = d.make || '';
+  document.getElementById('v_model').value = d.model || '';
+  document.getElementById('v_year').value = d.year || '';
+  document.getElementById('v_odo').value = d.odo || '';
+  document.getElementById('v_vin').value = d.vin || '';
+  handleVinInput(document.getElementById('v_vin'));
+  document.getElementById('v_engine').value = d.engine || '';
+  document.getElementById('v_arch').value = d.arch || '';
+
+  if (d.telemetry) {
+    const inputs = document.querySelectorAll('.telem-input');
+    Object.keys(d.telemetry).forEach(idx => {
+      if (inputs[idx]) inputs[idx].value = d.telemetry[idx];
+    });
+  }
+
+  if (d.conditions) {
+    document.querySelectorAll('#condCheckboxes input').forEach(chk => {
+      chk.checked = d.conditions.includes(chk.value);
+    });
+  }
+
+  document.getElementById('s_symptoms').value = d.symptoms || '';
+  document.getElementById('s_dtc').value = d.dtc || '';
+  document.getElementById('h_maint').value = d.maint || '';
+  document.getElementById('h_tests').value = d.tests || '';
+  document.getElementById('r_root').value = d.root || '';
+  document.getElementById('r_proof').value = d.proof || '';
+  document.getElementById('r_cost').value = d.cost || '';
+  document.getElementById('oem_part').value = d.oemPart || '';
+
+  updateTabIndicators();
+  updateLivePrompt();
+  closeModal('dbModal');
+  showToast(`📂 Caso cargado: ${record.title}`);
+}
+
+function deleteCase(id) {
+  const db = getCasesDB().filter(c => c.id !== id);
+  setCasesDB(db);
+  renderCasesList();
+  showToast('Caso eliminado del historial.');
+}
+
+function exportDBJson() {
+  const db = getCasesDB();
+  if (db.length === 0) {
+    showToast('La base de datos está vacía.', true);
+    return;
+  }
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Respaldo_Taller_OEM_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('⬇️ Base de datos exportada en JSON.');
+}
+
+function importDBJson(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('Formato inválido');
+      const current = getCasesDB();
+      const existingIds = new Set(current.map(c => c.id));
+      let added = 0;
+      imported.forEach(item => {
+        if (item.id && item.data && !existingIds.has(item.id)) {
+          current.push(item);
+          added++;
+        }
+      });
+      setCasesDB(current);
+      renderCasesList();
+      showToast(`✅ Importación exitosa: ${added} casos nuevos añadidos.`);
+    } catch (err) {
+      showToast('Error al leer el archivo JSON de respaldo.', true);
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function resetForm(silent = false) {
+  document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => {
+    if (el.id !== 'promptOutput' && !el.id.startsWith('ve_') && !el.id.startsWith('ohm_') && !el.id.startsWith('conv_')) {
+      el.value = '';
+    }
+  });
+  document.getElementById('v_arch').value = '';
+  document.querySelectorAll('#condCheckboxes input').forEach(c => c.checked = false);
+  document.getElementById('vinCounter').textContent = '0/17';
+  evidenceImages = [];
+  renderEvidenceGallery();
+  updateTabIndicators();
+  updateLivePrompt();
+  if (!silent) showToast('🧹 Formulario reiniciado.');
+}
+
+/* ==========================================================================
+   4. BUSCADOR INTELIGENTE OEM & VISOR DE EVIDENCIAS
+   ========================================================================== */
+function searchOEM(type) {
+  const make = document.getElementById('v_make').value.trim();
+  const model = document.getElementById('v_model').value.trim();
+  const year = document.getElementById('v_year').value.trim();
+  const vin = document.getElementById('v_vin').value.trim();
+  const engine = document.getElementById('v_engine').value.trim();
+  const part = document.getElementById('oem_part').value.trim();
+  const dtcRaw = document.getElementById('s_dtc').value.trim();
+
+  // Extraer primer DTC si existe
+  const dtcMatch = dtcRaw.match(/\b[PBCU][0-9]{4}\b/i);
+  const firstDtc = dtcMatch ? dtcMatch[0].toUpperCase() : '';
+
+  let url = '';
+  if (type === 'partsouq') {
+    if (vin.length === 17) {
+      url = `https://partsouq.com/en/catalog/genuine/locate?c=${encodeURIComponent(vin)}`;
+    } else {
+      const q = encodeURIComponent(`site:partsouq.com ${make} ${model} ${year} ${part}`.trim());
+      url = `https://www.google.com/search?q=${q}`;
+    }
+  } else if (type === 'catcar') {
+    const q = encodeURIComponent(`site:catcar.info ${make} ${model} ${year} ${engine} ${part}`.trim());
+    url = `https://www.google.com/search?q=${q}`;
+  } else if (type === 'pinout') {
+    const q = encodeURIComponent(`${make} ${model} ${year} ${engine} ${part} wiring diagram pinout`.trim());
+    url = `https://www.google.com/search?tbm=isch&q=${q}`;
+  } else if (type === 'tsb') {
+    const q = encodeURIComponent(`${make} ${model} ${year} ${firstDtc} ${part} TSB technical service bulletin`.trim());
+    url = `https://www.google.com/search?q=${q}`;
+  }
+
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+// Drag & Drop de imágenes locales
+function initDropzone() {
+  const dz = document.getElementById('dropzone');
+  ['dragenter', 'dragover'].forEach(evt => {
+    dz.addEventListener(evt, e => {
+      e.preventDefault();
+      dz.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(evt => {
+    dz.addEventListener(evt, e => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+    });
+  });
+  dz.addEventListener('drop', e => {
+    if (e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+  });
+}
+
+function handleFiles(files) {
+  Array.from(files).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      evidenceImages.push({ name: file.name, src: e.target.result });
+      renderEvidenceGallery();
+      updateLivePrompt();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderEvidenceGallery() {
+  const gal = document.getElementById('evidenceGallery');
+  gal.innerHTML = evidenceImages.map((img, i) => `
+    <div class="evidence-thumb">
+      <img src="${img.src}" alt="${escapeHtml(img.name)}" onclick="zoomImage('${img.src}')">
+      <button type="button" class="del-img" onclick="removeEvidence(${i})" title="Quitar">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeEvidence(index) {
+  evidenceImages.splice(index, 1);
+  renderEvidenceGallery();
+  updateLivePrompt();
+}
+
+function zoomImage(src) {
+  document.getElementById('lightboxImg').src = src;
+  openModal('lightboxModal');
+}
+
+/* ==========================================================================
+   5. CONSOLA GENERADORA DE PROMPTS (3 MODOS DINÁMICOS)
+   ========================================================================== */
+function setPromptMode(mode) {
+  currentPromptMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  updateLivePrompt();
+}
+
+function buildVehicleDataBlock() {
+  const lines = [];
+
+  // Módulo 1
+  const m1 = [];
+  const plate = document.getElementById('v_plate').value.trim();
+  const make = document.getElementById('v_make').value.trim();
+  const model = document.getElementById('v_model').value.trim();
+  const year = document.getElementById('v_year').value.trim();
+  const odo = document.getElementById('v_odo').value.trim();
+  const vin = document.getElementById('v_vin').value.trim();
+  const engine = document.getElementById('v_engine').value.trim();
+  const arch = document.getElementById('v_arch').value;
+
+  if (make || model || year) m1.push(`- Vehículo: ${[make, model, year].filter(Boolean).join(' ')}`);
+  if (plate) m1.push(`- Patente/Placa: ${plate}`);
+  if (vin) m1.push(`- VIN: ${vin}`);
+  if (engine) m1.push(`- Motor / Cilindrada: ${engine}`);
+  if (arch) m1.push(`- Arquitectura: ${arch}`);
+  if (odo) m1.push(`- Kilometraje: ${odo} km`);
+
+  if (m1.length > 0) {
+    lines.push('### 1. IDENTIFICACIÓN DEL VEHÍCULO\n' + m1.join('\n'));
+  }
+
+  // Módulo 2 (Agrupado por especialidad solo si hay datos)
+  const telemGroups = {};
+  document.querySelectorAll('.telem-input').forEach(inp => {
+    const val = inp.value.trim();
+    if (val !== '') {
+      const grp = inp.dataset.group;
+      if (!telemGroups[grp]) telemGroups[grp] = [];
+      telemGroups[grp].push(`  * ${inp.dataset.label}: ${val}`);
+    }
+  });
+
+  const m2 = [];
+  Object.keys(telemGroups).forEach(grp => {
+    m2.push(`- Especialidad [${grp}]:\n` + telemGroups[grp].join('\n'));
+  });
+  if (m2.length > 0) {
+    lines.push('### 2. TELEMETRÍA Y MEDICIONES REGISTRADAS\n' + m2.join('\n'));
+  }
+
+  // Módulo 3
+  const m3 = [];
+  const conds = Array.from(document.querySelectorAll('#condCheckboxes input:checked')).map(c => c.value);
+  const symptoms = document.getElementById('s_symptoms').value.trim();
+  const dtc = document.getElementById('s_dtc').value.trim();
+
+  if (conds.length > 0) m3.push(`- Condiciones de ocurrencia: ${conds.join(', ')}`);
+  if (symptoms) m3.push(`- Síntomas reportados:\n${symptoms}`);
+  if (dtc) m3.push(`- Códigos DTC / Freeze Frame:\n${dtc}`);
+
+  if (m3.length > 0) {
+    lines.push('### 3. SINTOMATOLOGÍA Y CÓDIGOS DE FALLA\n' + m3.join('\n'));
+  }
+
+  // Módulo 4
+  const m4 = [];
+  const maint = document.getElementById('h_maint').value.trim();
+  const tests = document.getElementById('h_tests').value.trim();
+  if (maint) m4.push(`- Mantenimientos recientes: ${maint}`);
+  if (tests) m4.push(`- Pruebas físicas ya realizadas: ${tests}`);
+
+  if (m4.length > 0) {
+    lines.push('### 4. HISTORIAL Y PRUEBAS PREVIAS\n' + m4.join('\n'));
+  }
+
+  // Evidencias adjuntas
+  if (evidenceImages.length > 0) {
+    lines.push(`### EVIDENCIAS VISUALES ADJUNTAS EN TALLER\n- Se adjuntan ${evidenceImages.length} captura(s) de osciloscopio/esquemas (${evidenceImages.map(i => i.name).join(', ')}).`);
+  }
+
+  return lines.join('\n\n');
+}
+
+function updateLivePrompt() {
+  const dataBlock = buildVehicleDataBlock();
+  const root = document.getElementById('r_root').value.trim();
+  const proof = document.getElementById('r_proof').value.trim();
+  const cost = document.getElementById('r_cost').value.trim();
+
+  let prompt = '';
+
+  if (currentPromptMode === 'ingeniero') {
+    prompt = `ACTÚA COMO UN INGENIERO JEFE DE DIAGNÓSTICO AUTOMOTRIZ Y ESPECIALISTA EN SISTEMAS OEM.\n` +
+             `Analiza el siguiente caso clínico de taller con rigor físico, electrónico y termodinámico. Evita respuestas genéricas o listas superficiales de "cambiar piezas".\n\n` +
+             `${dataBlock || '[Aún no se han ingresado datos del vehículo en el formulario]'}\n\n` +
+             `### ENTREGABLES OBLIGATORIOS DE INGENIERÍA:\n` +
+             `1. **Correlación Física-Electrónica:** Explica cómo interactúan los PIDs, DTCs y síntomas reportados según la arquitectura específica de este tren motriz.\n` +
+             `2. **Matriz Top 3 de Causas Raíz (Tabla):** Presenta las 3 hipótesis más probables ordenadas por % de probabilidad, justificando técnicamente cada una y descartando las que no cuadran con las pruebas ya realizadas.\n` +
+             `3. **Protocolo de Comprobación Paso a Paso:** Indica qué medir exactamente con osciloscopio, multímetro o manómetro (pines específicos si aplica, escalas de voltaje/tiempo, formas de onda esperadas y valores nominales OEM).\n` +
+             `4. **Datos Críticos Faltantes:** Señala qué 2 o 3 parámetros o pruebas adicionales necesita capturar el técnico para confirmar el diagnóstico al 100% sin adivinar.`;
+  } 
+  else if (currentPromptMode === 'cliente') {
+    prompt = `ACTÚA COMO UN ASESOR DE SERVICIO TÉCNICO SENIOR CON ALTA EMPATÍA Y CAPACIDAD DE COMUNICACIÓN.\n` +
+             `Redacta un informe ejecutivo claro, transparente y profesional dirigido al propietario del vehículo basado en los hallazgos técnicos del taller.\n\n` +
+             `${dataBlock || '[Aún no se han ingresado datos del vehículo en el formulario]'}\n` +
+             `${root ? `\n- Diagnóstico confirmado en taller: ${root}` : ''}\n\n` +
+             `### INSTRUCCIONES PARA EL INFORME AL CLIENTE:\n` +
+             `1. **Traducción sin Jerga:** Explica qué está ocurriendo en el vehículo usando analogías cotidianas y sencillas (sin abrumar con siglas técnicas innecesarias).\n` +
+             `2. **Justificación del Diagnóstico:** Explica por qué fue necesario realizar las pruebas técnicas para llegar a la causa exacta y evitar gastos innecesarios cambiando repuestos al azar.\n` +
+             `3. **Riesgos de Postergar la Reparación:** Detalla de forma honesta (sin alarmismo) qué consecuencias mecánicas o de seguridad ocurrirían si el vehículo sigue circulando así.\n` +
+             `4. **Próximos Pasos:** Cierra con un llamado a la acción cordial para aprobar los trabajos o pruebas siguientes.`;
+  } 
+  else if (currentPromptMode === 'auditoria') {
+    const m5Block = [
+      root ? `- Causa Raíz Confirmada: ${root}` : '- Causa Raíz Confirmada: [Pendiente de completar en Módulo 5]',
+      proof ? `- Prueba Definitiva: ${proof}` : '',
+      cost ? `- Tiempo/Costo invertido: ${cost}` : ''
+    ].filter(Boolean).join('\n');
+
+    prompt = `ACTÚA COMO AUDITOR TÉCNICO DE EFICIENCIA DE TALLER Y ENTRENADOR DE DIAGNÓSTICO AVANZADO.\n` +
+             `Evalúa este caso ya resuelto comparando los síntomas/telemetría iniciales contra la causa raíz real encontrada.\n\n` +
+             `${dataBlock || '[Sin datos iniciales]'}\n\n` +
+             `### 5. RESOLUCIÓN REAL CONFIRMADA EN TALLER\n${m5Block}\n\n` +
+             `### OBJETIVOS DE LA AUDITORÍA POST-REPARACIÓN:\n` +
+             `1. **Validación Causal:** Explica la cadena causa-efecto exacta mediante la cual la falla confirmada generó los códigos DTC y valores de telemetría observados al inicio.\n` +
+             `2. **Optimización de Ruta Crítica:** Identifica qué medición única o prueba directa habría permitido detectar esta falla en los primeros 15 minutos, reduciendo horas de diagnóstico.\n` +
+             `3. **Ficha de Conocimiento (Lección Aprendida):** Redacta una regla heurística breve ("Si observas X + Y en este motor, verifica Z primero") para la base de conocimiento interno del taller.`;
+  }
+
+  document.getElementById('promptOutput').value = prompt;
+}
+
+function copyPrompt() {
+  const txt = document.getElementById('promptOutput').value;
+  navigator.clipboard.writeText(txt).then(() => {
+    showToast('📋 Prompt copiado al portapapeles.');
+  }).catch(() => {
+    document.getElementById('promptOutput').select();
+    document.execCommand('copy');
+    showToast('📋 Prompt copiado.');
+  });
+}
+
+function exportTechSheet() {
+  const dataBlock = buildVehicleDataBlock();
+  const root = document.getElementById('r_root').value.trim();
+  const proof = document.getElementById('r_proof').value.trim();
+  const cost = document.getElementById('r_cost').value.trim();
+  const plate = document.getElementById('v_plate').value.trim() || 'VEHICULO';
+
+  let content = `====================================================================\n`;
+  content += `FICHA TÉCNICA DE DIAGNÓSTICO AUTOMOTRIZ - OEM-DIAG PRO\n`;
+  content += `Fecha de emisión: ${new Date().toLocaleString('es-CL')}\n`;
+  content += `====================================================================\n\n`;
+  content += `${dataBlock || 'Sin datos registrados.'}\n\n`;
+
+  if (root || proof || cost) {
+    content += `### 5. CIERRE Y RESOLUCIÓN DE TALLER\n`;
+    if (root) content += `- Causa Raíz Confirmada: ${root}\n`;
+    if (proof) content += `- Prueba Definitiva: ${proof}\n`;
+    if (cost) content += `- Horas / Costo: ${cost}\n`;
+  }
+
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Ficha_Diagnostico_${plate.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📄 Ficha técnica (.txt) descargada.');
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+</script>
+</body>
+</html>
